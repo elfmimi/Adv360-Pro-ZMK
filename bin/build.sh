@@ -22,3 +22,15 @@ if [ "${BUILD_RIGHT}" = true ]; then
     # Rename zmk.uf2
     cp build/right/zephyr/zmk.uf2 "./firmware/${TIMESTAMP}-${COMMIT}-right-clique.uf2"
 fi
+
+# Build dongle if selected
+if [ "${BUILD_DONGLE}" = true ]; then
+    # West Build (dongle: nRF52840 USB Dongle as BLE central)
+    west build -s zmk/app -p -d build/dongle -b nrf52840dongle_nrf52840 -- \
+        -DZMK_CONFIG="${PWD}/config" \
+        -DSHIELD=adv360_dongle
+    # Dongle Kconfig file
+    grep -vE '(^#|^$)' build/dongle/zephyr/.config
+    # Rename zmk.hex (nrf52840dongle produces .hex, not .uf2)
+    cp build/dongle/zephyr/zmk.hex "./firmware/${TIMESTAMP}-${COMMIT}-dongle.hex"
+fi
