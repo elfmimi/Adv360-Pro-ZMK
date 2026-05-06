@@ -22,6 +22,12 @@
     chosen {
         zmk,kscan = &mock_kscan;
         zmk,physical-layout = &physical_layout0;
+        /*
+         * Tell Zephyr to place the application at code_partition (0x26000),
+         * matching the SoftDevice + UF2 bootloader memory layout used by the
+         * adv360 boards. Requires CONFIG_USE_DT_CODE_PARTITION=y in .conf.
+         */
+        zephyr,code-partition = &code_partition;
     };
 
     /* Dongle has no physical keys — mock kscan satisfies ZMK's requirement */
@@ -48,5 +54,27 @@
             RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4) RC(1,5)                             RC(1,9)            RC(1,10)                                  RC(1,14) RC(1,15) RC(1,16) RC(1,17) RC(1,18) RC(1,19)
             RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4)                     RC(0,7) RC(0,8) RC(0,9)            RC(0,10) RC(0,11) RC(0,12)                         RC(0,15) RC(0,16) RC(0,17) RC(0,18) RC(0,19)
         >;
+    };
+};
+
+/*
+ * Override the nrf52840dongle flash partition table to add a code_partition
+ * at 0x26000, matching the SoftDevice S140 + Adafruit UF2 bootloader layout.
+ *
+ * fstab-stock.dtsi (included by the board DTS) defines boot/slot/storage
+ * partitions — we must NOT reuse those labels. We only add code_partition
+ * which is not defined there, then point zephyr,code-partition at it.
+ */
+&flash0 {
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+
+        /* SoftDevice S140 occupies 0x0000_0000 – 0x0002_5FFF */
+        /* Application code starts here — must match UF2 bootloader's CODE_START_ADDR */
+        code_partition: partition@26000 {
+            reg = <0x00026000 0x000c6000>;
+        };
     };
 };
