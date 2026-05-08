@@ -1,0 +1,5 @@
+/*
+ * Dongle keymap — the keymap must live on the central (dongle) in a split+dongle
+ * setup. We include the shared adv360 keymap so there is a single source of truth.
+ */
+#include "adv360.keymap"
