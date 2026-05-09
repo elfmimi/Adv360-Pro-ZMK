@@ -26,7 +26,7 @@ fi
 # Build dongle if selected
 if [ "${BUILD_DONGLE}" = true ]; then
     # West Build (dongle: nRF52840 USB Dongle as BLE central)
-    west build -s zmk/app -p -d build/dongle -b nrf52840dongle_nrf52840 -- \
+    west build -s zmk/app -p -d build/dongle -b nrf52840dongle_nrf52840 -S studio-rpc-usb-uart -- \
         -DZMK_CONFIG="${PWD}/config" \
         -DSHIELD=adv360_dongle
     # Dongle Kconfig file
