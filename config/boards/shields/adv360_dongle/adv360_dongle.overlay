@@ -78,3 +78,13 @@
         };
     };
 };
+
+/*
+ * Move storage_partition to 0xEC000 (32 KB) to match the adv360 board layout.
+ * fstab-stock.dtsi places it at 0xDC000 (16 KB) for MCUboot use.
+ * Patching via &storage_partition keeps the label intact so
+ * FIXED_PARTITION_ID(storage_partition) — used by settings_nvs — still resolves.
+ */
+&storage_partition {
+    reg = <0x000ec000 0x00008000>;
+};
